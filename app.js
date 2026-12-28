@@ -45,7 +45,14 @@ async function copy(x){
 function detail(i){
  const x=results[i]
  modal(`<small>${esc(x.group)} · ${x.app||'Excel & Google Sheets'}</small><h2>${esc(x.title)}</h2><code>${esc(x.f)}</code><button class=primary onclick="copy(results[${i}])">Copy formula</button><div id=extra></div>`)
+ if(x.range) preview(x)
 }
 q.oninput=cat.onchange=()=>render()
 fetch('bank.txt').then(r=>r.text()).then(data=>{parse(data);options();render()}).catch(()=>$('#list').textContent='Reconnect and reload to get formulas.')
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js')
+function preview(x){
+ const [rows,hits]=x.tags.split(';')
+ $('#extra').innerHTML=`<p>Apply to <b>${x.range}</b> · Example in rows 2–4</p><table>${rows.split(',').map((r,i)=>'<tr class="'+(hits.includes(i+1)?'hit':'')+'"><th>'+(i+2)+'</th><td>'+r.split('/').join('</td><td>')+'</td></tr>').join('')}</table>
+ <p><b>Excel</b> · Select the range → Home → Conditional Formatting → New Rule → Use a formula.</p>
+ <p><b>Sheets</b> · Select the range → Format → Conditional formatting → Custom formula is.</p>Paste the formula, choose a fill and confirm. Keep the row number aligned with the first selected row. A $ before a column keeps that column fixed across the row.`
+}
