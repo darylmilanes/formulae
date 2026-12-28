@@ -27,12 +27,12 @@ function options(){
 function choose(p){localStorage.platform=platform=p;render()}
 function matches(x,terms){
  const hay=Object.values(x).join(' ').toLowerCase()
- return terms.every(t=>hay.includes(t))
+ return terms.every(t=>synonyms(t).some(word=>hay.includes(word)))
 }
 function render(reset=true){
  if(reset){limit=40;window.scrollTo(0,0)}
  $('#platform').innerHTML=['All','Excel','Sheets'].map(p=>`<button class="${p===platform?'active':''}" onclick="choose(this.textContent)">${p}</button>`).join('')
- const terms=q.value.toLowerCase().trim().split(/\s+/)
+ const terms=keywords(q.value)
  results=bank.filter(x=>(!x.app||platform==='All'||platform===x.app)&&(!cat.selectedIndex||cat.value===x.group)&&matches(x,terms))
  $('#summary').textContent=results.length+' formulas · '+cat.value
  $('#list').innerHTML=results.slice(0,limit).map((x,i)=>`<article><button class=item onclick="detail(${i})"><small>${esc(x.group)}${x.app?' · '+x.app:''}</small><br>${esc(x.title)}<code>${esc(x.f)}</code></button><button aria-label="Copy formula" onclick="copy(results[${i}])">${copyIcon}</button></article>`).join('')||'<article>No matches. Try fewer words or another category.</article>'
@@ -121,4 +121,22 @@ function saveForm(x={},edit=false){
  if(edit)db.personal=db.personal.filter(a=>a!==x)
  db.personal.unshift({title,group,f});if(persist())library('personal',group)
  }
+}
+const aliases=['empty blank missing no','highlight shade color formatting conditional','sum add total','count tally','duplicates duplicate repeated repeating','find lookup search match vlookup xlookup','average mean','days day','weekend weekends','overdue late past','amount amounts value values','remove strip delete','business working weekdays','percent percentage rate','difference variance mismatch mismatched','join combine concatenate','row rows','dates date','error errors','reconcile reconciliation','name names','extract get','hide leave','invoice invoices','unique distinct','price cost']
+function synonyms(t){return aliases.find(a=>a.split(' ').includes(t))?.split(' ')||[t]}
+function keywords(s){return s.toLowerCase().trim().split(/\s+/).filter(t=>!['a','an','to','the','in','how','when','is','if','cell','cells','of','with','that','has','entire','another','formula','for'].includes(t)||s.trim().toLowerCase()===t)}
+function guide(){
+ modal(`<h2>Quick reference</h2>
+ <details open><summary>Lock a row or column</summary><p>Copy from B2 to C3 to see how the references move.</p><table><tr><th>From</th><th>To</th><th>Fixed</th></tr><tr><td>A1</td><td>B2</td><td>Neither</td></tr><tr><td>$A1</td><td>$A2</td><td>Column</td></tr><tr><td>A$1</td><td>B$1</td><td>Row</td></tr><tr><td>$A$1</td><td>$A$1</td><td>Both</td></tr></table></details>
+ <details><summary>Conditions and wildcards</summary><p>&lt;&gt; means unequal. Double quotes enclose text. "" returns empty text, which still counts in COUNTA. Use &amp; to join text or attach a comparison to a reference.</p><code>=COUNTIF(A2:A100,">"&amp;C2)</code>In COUNTIF, * matches any number of characters, ? matches one, and ~ escapes a literal wildcard.</details>
+ <details><summary>Fix spreadsheet errors</summary>
+ <p><b>#N/A</b> Check lookup spelling, spaces, number types and exact match settings.</p>
+ <p><b>#REF!</b> Restore deleted references or correct the return column. In Sheets check access to linked workbooks.</p>
+ <p><b>#VALUE!</b> Check for text in numeric cells and mismatched range lengths.</p>
+ <p><b>#DIV/0!</b> Check the denominator before dividing.</p><code>=IF(B2=0,"",A2/B2)</code>
+ <p><b>#NAME?</b> Check function spelling, version support and quotes around text.</p>
+ <p><b>#SPILL!</b> Clear cells blocking the result and unmerge cells in its path.</p>
+ <p><b>Formula parse error</b> Check parentheses and whether your locale needs semicolons instead of commas.</p></details>
+ <details><summary>Dates, rates and compatibility</summary><p>Enter rates as 10% or 0.1. Format ratios as percentages and date serial numbers as dates. Use actual date cells for date rules.</p><p>Examples use English function names and comma separators. For Excel use Microsoft 365 for newer functions such as FILTER and UNIQUE. Leave space for results that expand into nearby cells.</p></details>
+ <details><summary>Install and work offline</summary><p>On iPhone open in Safari, tap Share and choose Add to Home Screen. Load once online. Personal data belongs to this browser or installed app and can be lost if you clear site data.</p></details>`)
 }

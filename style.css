@@ -31,3 +31,4 @@ h2{font-size:19px;margin:6px 0}output{position:fixed;inset:auto 50% 9vh auto;tra
 #end{text-align:center;padding:20px 0 80px}
 table{border-collapse:collapse;width:100%;text-align:center}td,th{border:1px solid var(--line);padding:5px}th{background:var(--bg);width:32px}.hit td{background:#bcf5ce;color:#064731}
 dialog input,textarea{margin:4px 0 10px}dialog label{display:block;font-size:13px}
+summary{cursor:pointer;font-weight:600;padding:14px 0;color:var(--accent)}details{border-top:1px solid var(--line);padding-bottom:5px}#tools{gap:0}#tools button{padding:10px 7px}
