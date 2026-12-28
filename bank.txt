@@ -1,0 +1,107 @@
+#Logic
+Leave blank if C2 has no amount|IF(C2="","",C2*D2)|empty multiply
+Flag overdue unpaid bills|IF(AND(A2<TODAY(),A2<>"",B2<>"Paid"),"Overdue","")
+Pass at 75 or above|IF(A2>=75,"Pass","Fail")
+Check two cells match|IF(A2=B2,"Match","Review")
+Show zero on error|IFERROR(A2/B2,0)
+Use backup when blank|IF(A2="",B2,A2)
+Require both approvals|AND(A2="Yes",B2="Yes")
+Accept either approval|OR(A2="Yes",B2="Yes")
+Check for a number|ISNUMBER(A2)
+Check for text|ISTEXT(A2)
+Check a truly empty cell|ISBLANK(A2)
+Check for errors|ISERROR(A2)
+Check for missing lookup|ISNA(A2)
+Exclude cancelled orders|NOT(A2="Cancelled")
+Grade scores by band|IF(A2>=90,"A",IF(A2>=80,"B","C"))
+Flag amounts outside limits|OR(A2<B2,A2>C2)
+#Counting
+Count numeric entries|COUNT(A2:A100)
+Count populated cells|COUNTA(A2:A100)
+Count blank cells|COUNTBLANK(A2:A100)
+Count paid invoices|COUNTIF(B2:B100,"Paid")
+Count positive amounts|COUNTIF(A2:A100,">0")
+Count values above target|COUNTIF(A2:A100,">"&D2)
+Count text cells|COUNTIF(A2:A100,"*")
+Count names starting with M|COUNTIF(A2:A100,"M*")
+Count entries containing rent|COUNTIF(A2:A100,"*rent*")
+Count paid orders over 500|COUNTIFS(B2:B100,"Paid",C2:C100,">500")
+Count dates this month|COUNTIFS(A2:A100,">="&EOMONTH(TODAY(),-1)+1,A2:A100,"<"&EOMONTH(TODAY(),0)+1)
+Identify duplicates|COUNTIF($A$2:$A$100,A2)>1
+Number each occurrence|COUNTIF($A$2:A2,A2)
+Count visible numbers|SUBTOTAL(102,A2:A100)
+#Math
+Add a column|SUM(A2:A100)|total
+Running total|SUM($A$2:A2)
+Add paid amounts|SUMIF(B2:B100,"Paid",C2:C100)
+Sum sales by branch and product|SUMIFS(C2:C100,A2:A100,E2,B2:B100,F2)
+Sum positive amounts|SUMIF(A2:A100,">0")
+Total visible rows|SUBTOTAL(109,A2:A100)
+Average amounts|AVERAGE(A2:A100)
+Average excluding zeros|AVERAGEIF(A2:A100,"<>0")
+Average by department|AVERAGEIF(A2:A100,D2,B2:B100)
+Find middle value|MEDIAN(A2:A100)
+Largest value|MAX(A2:A100)
+Smallest value|MIN(A2:A100)
+Second highest score|LARGE(A2:A100,2)
+Third lowest price|SMALL(A2:A100,3)
+Round to cents|ROUND(A2,2)
+Round up to whole units|ROUNDUP(A2,0)
+Round down to whole units|ROUNDDOWN(A2,0)
+Absolute difference|ABS(A2-B2)
+Remainder after division|MOD(A2,B2)
+Quantity times price|A2*B2
+Total quantities times prices|SUMPRODUCT(A2:A100,B2:B100)
+Percentage of total|A2/$B$2
+Percentage change from A to B|IF(A2=0,"",B2/A2-1)
+Apply discount rate|A2*(1-B2)
+#Text
+Join first and last names|A2&" "&B2
+Remove extra spaces|TRIM(A2)
+Remove control characters|CLEAN(A2)
+Convert to uppercase|UPPER(A2)
+Convert to lowercase|LOWER(A2)
+Capitalize each word|PROPER(A2)
+Count characters|LEN(A2)
+First three characters|LEFT(A2,3)
+Last four digits|RIGHT(A2,4)
+Extract characters 3 through 6|MID(A2,3,4)
+Extract first name|LEFT(TRIM(A2),FIND(" ",TRIM(A2)&" ")-1)
+Extract email domain|RIGHT(A2,LEN(A2)-FIND("@",A2))
+Remove hyphens|SUBSTITUTE(A2,"-","")
+Find text ignoring case|SEARCH(B2,A2)
+Compare case sensitively|EXACT(A2,B2)
+Convert numeric text to number|VALUE(A2)
+Pad ID to six digits|TEXT(A2,"000000")
+Format date as year-month|TEXT(A2,"yyyy-mm")
+#Dates
+Current date|TODAY()
+Current date and time|NOW()
+Days between dates|B2-A2
+Days until due|A2-TODAY()
+Add one week|A2+7
+Add three months|EDATE(A2,3)
+Last day of month|EOMONTH(A2,0)
+First day of month|EOMONTH(A2,-1)+1
+Working days excluding holidays|NETWORKDAYS(A2,B2,F2:F15)|business
+Ten working days later|WORKDAY(A2,10)
+Year from date|YEAR(A2)
+Month number|MONTH(A2)
+Day of month|DAY(A2)
+Weekday name|TEXT(A2,"dddd")
+Build date from year month day|DATE(A2,B2,C2)
+Hours across midnight under 24h|MOD(B2-A2,1)*24
+Age in completed years|DATEDIF(A2,TODAY(),"Y")
+#Lookups
+Find price by code|VLOOKUP(E2,A2:C100,3,FALSE)
+Find column header value|HLOOKUP(E2,A1:D3,3,FALSE)
+Find exact position|MATCH(E2,A2:A100,0)
+Return third item|INDEX(A2:A100,3)
+Look up to the left|INDEX(A2:A100,MATCH(E2,B2:B100,0))
+Return blank if code missing|IFNA(VLOOKUP(E2,A2:B100,2,FALSE),"")
+Find missing transactions|IF(COUNTIF(B:B,A2)=0,"Missing","Found")
+#Lists
+List unique names|UNIQUE(A2:A100)|distinct
+Sort names ascending|SORT(A2:A100,1,TRUE)||Sheets
+Sort names alphabetically|SORT(A2:A100,1,1)||Excel
+Generate numbers 1 to 10|SEQUENCE(10)
