@@ -39,14 +39,16 @@ function render(reset=true){
  $('#end').innerHTML=results.length>limit?'<button onclick="limit+=40;render(false)">Show more</button>':''
 }
 async function copy(x){
- try{await navigator.clipboard.writeText(x.f);toast('Formula copied')}
+ try{await navigator.clipboard.writeText(x.f);recordItem("copied",x);toast('Formula copied')}
  catch{modal('<h2>Select and copy</h2><code>'+esc(x.f)+'</code>')}
 }
-function detail(i){
- const x=results[i]
- modal(`<small>${esc(x.group)} · ${x.app||'Excel & Google Sheets'}</small><h2>${esc(x.title)}</h2><code>${esc(x.f)}</code><button class=primary onclick="copy(results[${i}])">Copy formula</button><div id=extra></div>`)
+function detail(i){showEntry(results[i])}
+let current
+function showEntry(x){
+ current=x;recordItem("viewed",x)
+ modal(`<small>${esc(x.group)} · ${x.app||'Excel & Google Sheets'}</small><h2>${esc(x.title)}</h2><code>${esc(x.f)}</code><button class=primary onclick="copy(current)">Copy formula</button><div id=extra></div>`)
  if(x.range) preview(x)
- $("#extra").innerHTML+=`<button onclick="build(results[${i}])">Customize</button>`
+ $("#extra").innerHTML+=`<button onclick="build(current)">Customize</button><button onclick="favorite()">${isFav(x)?"★ Unfavorite":"☆ Favorite"}</button><button onclick="saveForm(current)">Save as…</button>`
 }
 q.oninput=cat.onchange=()=>render()
 fetch('bank.txt').then(r=>r.text()).then(data=>{parse(data);options();render()}).catch(()=>$('#list').textContent='Reconnect and reload to get formulas.')
@@ -60,7 +62,7 @@ function preview(x){
 const templates={IF:['Condition','If true','If false'],COUNTIF:['Range','Criterion'],SUMIF:['Range','Criterion','Sum range'],VLOOKUP:['Search key','Table','Column number','Approximate match'],IFERROR:['Expression','Fallback'],SUMIFS:['Sum range','First range','First criterion','Second range','Second criterion']}
 function splitFormula(f){
  const m=f.match(/^=([A-Z]+)\((.*)\)$/)
- if(!m)return ['', [f.slice(1)]]
+ if(!m||!m[2])return ['', [f.slice(1)]]
  let depth=0,quoted=false,parts=['']
  for(const c of m[2]){
  if(c==='"')quoted=!quoted
@@ -80,10 +82,43 @@ function build(x){
  modal(`<h2>Formula builder</h2><select style="max-width:100%" onchange="build(bank.find(x=>x.f.startsWith('='+this.value+'(')))"><option disabled selected>${esc(x.title)}</option>${Object.keys(templates).map(t=>'<option>'+t+'</option>').join('')}</select>
  <p>Use cell references or expressions without a leading =. Put text in double quotes. Use "" for a blank.</p>
  ${args.map((v,i)=>`<label>${fn?templates[fn]?.[i]||fn+' argument '+(i+1):'Expression'}<input autocomplete=off autocapitalize=off value="${esc(v)}" oninput="changeArg(${i},this.value)"></label>`).join('')}
- <code id=out>${esc(x.f)}</code><button class=primary onclick="copy(draft)">Copy formula</button>`)
+ <code id=out>${esc(x.f)}</code><button class=primary onclick="copy(draft)">Copy formula</button><button onclick="saveForm(draft)">Save as…</button>`)
 }
 function changeArg(i,v){
  draft.args[i]=v
  draft.f='='+(draft.fn?draft.fn+'('+draft.args.join(',')+')':v)
  $('#out').textContent=draft.f
+}
+let db=JSON.parse(localStorage.formulae||'null')||{favorites:[],viewed:[],copied:[],personal:[]}
+function persist(){try{localStorage.formulae=JSON.stringify(db);return true}catch{toast('Storage full · export a backup');return false}}
+function compact(x){return {title:x.title,f:x.f,group:x.group,app:x.app||'',tags:x.tags||'',range:x.range||''}}
+function recordItem(k,x){
+ db[k]=[compact(x),...db[k].filter(a=>a.f!==x.f)].slice(0,50);persist()
+}
+const isFav=x=>db.favorites.some(a=>a.f===x.f)
+function favorite(){
+ if(isFav(current))db.favorites=db.favorites.filter(x=>x.f!==current.f)
+ else db.favorites.unshift(compact(current))
+ persist();showEntry(current)
+}
+let savedRows
+function library(k='favorites',collection=''){
+ savedRows=db[k].filter(x=>!collection||x.group===collection)
+ modal(`<h2>My library</h2><p>Stored on this device</p>${Object.keys(db).map(t=>`<button class="${t===k?'active':''}" onclick="library('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+ <div><button onclick="saveForm()">＋ New formula</button>${k==='personal'?`<select onchange="library('personal',this.value)"><option value="">All collections</option>${[...new Set(db.personal.map(x=>x.group))].map(c=>'<option '+(c===collection?'selected':'')+'>'+esc(c)+'</option>').join('')}</select>`:''}</div>
+ ${savedRows.map((x,i)=>`<article><button class=item onclick="showEntry(savedRows[${i}])"><small>${esc(x.group)}</small><br>${esc(x.title)}<code>${esc(x.f)}</code></button>${k==='personal'?`<button onclick="saveForm(savedRows[${i}],true)">Edit</button>`:''}<button aria-label="Remove" onclick="removeItem('${k}',${i})">×</button></article>`).join('')||'<p>Nothing saved here yet.</p>'}`)
+}
+function removeItem(k,i){
+ const x=savedRows[i]
+ modal('<h2>Remove '+esc(x.title)+'?</h2><button onclick="library(\''+k+'\')">Cancel</button><button id=remove>Remove</button>')
+ $('#remove').onclick=()=>{db[k]=db[k].filter(a=>a!==x);persist();library(k)}
+}
+function saveForm(x={},edit=false){
+ modal(`<h2>Personal formula</h2><label>Name<input id=name value="${esc(x.title||'')}"></label><label>Collection<input id=folder value="${esc(x.group||'My formulas')}" list=folders></label><datalist id=folders>${db.personal.map(a=>'<option>'+esc(a.group)+'</option>').join('')}</datalist><label>Formula<textarea id=formula autocapitalize=off>${esc(x.f||'=')}</textarea></label><button id=save class=primary>Save</button>`)
+ $('#save').onclick=()=>{
+ const title=$('#name').value.trim(),group=$('#folder').value.trim()||'My formulas',f=$('#formula').value.trim()
+ if(!title||!/^=.+/.test(f))return toast('Enter a name and a formula starting with =')
+ if(edit)db.personal=db.personal.filter(a=>a!==x)
+ db.personal.unshift({title,group,f});if(persist())library('personal',group)
+ }
 }
