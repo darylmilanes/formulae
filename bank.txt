@@ -121,3 +121,56 @@ Highlight highest value|A2=MAX($A$2:$A$100)|10,70,30;2||A2:A100
 Highlight dates due within a week|AND(A2>=TODAY(),A2<TODAY()+7)|Yesterday,Today,In 8 days;2||A2:A100
 Highlight unique entries|AND(A2<>"",COUNTIF($A$2:$A$100,A2)=1)|Cat,Dog,Cat;2||A2:A100
 Highlight errors|ISERROR($A2)|5,#VALUE!,8;2||A2:A100
+#Accounting
+Invoice total after discount and tax|ROUND(A2*B2*(1-C2)*(1+D2),2)|quantity price discount rate tax rate
+Extract tax from inclusive price|ROUND(A2*B2/(1+B2),2)
+Net price excluding tax|ROUND(A2/(1+B2),2)
+Sales tax on net price|ROUND(A2*B2,2)
+Outstanding invoice balance|ROUND(A2-B2,2)
+Unpaid amount excluding overpayments|MAX(0,ROUND(A2-B2,2))
+Customer credit after overpayment|MAX(0,ROUND(B2-A2,2))
+Payment status from billed and paid amounts|IF(ROUND(A2-B2,2)<=0,"Paid",IF(B2>0,"Partial","Unpaid"))
+Days past due|IF(A2="","",MAX(0,TODAY()-A2))
+Receivable aging by due date|IF(A2="","",IF(A2>=TODAY(),"Current",IF(TODAY()-A2<=30,"1–30",IF(TODAY()-A2<=60,"31–60","61+"))))
+Total overdue open balances|SUMIFS(B2:B100,A2:A100,"<"&TODAY(),A2:A100,">0")
+Running cash balance with opening amount in E1|$E$1+SUM($B$2:B2)-SUM($C$2:C2)
+Split debit from signed amount|MAX(A2,0)
+Split credit from signed amount|MAX(-A2,0)
+Gross profit margin on sales|IF(A2=0,"",(A2-B2)/A2)
+Markup on cost|IF(B2=0,"",(A2-B2)/B2)
+Total stock value at unit cost|ROUND(SUMPRODUCT(A2:A100,B2:B100),2)
+Straight line depreciation per year|SLN(A2,B2,C2)|cost salvage useful life
+Monthly payment at annual rate over years|-PMT(B2/12,C2*12,A2)
+Allocate shared cost in E1 by weight|ROUND($E$1*A2/SUM($A$2:$A$100),2)
+#Reconciliation
+Trial balance difference|ROUND(SUM(A2:A100)-SUM(B2:B100),2)
+Check ledger totals balance to cents|IF(ROUND(SUM(A2:A100)-SUM(B2:B100),2)=0,"Balanced","Review")
+Match amounts within one cent|ABS(ROUND(A2-B2,2))<=0.01
+Match rounded amounts|ROUND(A2,2)=ROUND(B2,2)
+Flag repeated invoice and vendor|COUNTIFS($A$2:$A$100,A2,$B$2:$B$100,B2)>1
+Match reference and amount across lists|COUNTIFS($D$2:$D$100,A2,$E$2:$E$100,B2)>0
+Find unmatched repeated payments|COUNTIF($A$2:A2,A2)>COUNTIF($D$2:$D$100,A2)
+Difference against all payments by reference|ROUND(B2-SUMIF($D$2:$D$100,A2,$E$2:$E$100),2)
+Normalize transaction IDs|UPPER(TRIM(CLEAN(SUBSTITUTE(A2,CHAR(160)," "))))
+Build date and amount match key|TEXT(A2,"yyyymmdd")&"-"&TEXT(B2,"0.00")
+Check reversing entries|ROUND(A2+B2,2)=0
+Count unresolved differences|COUNTIF(C2:C100,"Review")
+Sum absolute differences|SUMPRODUCT(ABS(A2:A100-B2:B100))
+Flag missing bank reference|IF(TRIM(A2)="","Missing ID","OK")
+Check closing against next opening|IF(ROUND(B2-A3,2)=0,"Agrees","Break")
+#Reporting
+Actual less budget to cents|ROUND(B2-A2,2)
+Budget used percentage|IF(A2=0,"",B2/A2)
+Budget remaining after expenses|A2-SUM(B2:B100)
+Month to date sales|SUMIFS(B2:B100,A2:A100,">="&EOMONTH(TODAY(),-1)+1,A2:A100,"<"&TODAY()+1)
+Year to date sales|SUMIFS(B2:B100,A2:A100,">="&DATE(YEAR(TODAY()),1,1),A2:A100,"<"&TODAY()+1)
+Total for month containing D2|SUMIFS(B2:B100,A2:A100,">="&EOMONTH(D2,-1)+1,A2:A100,"<"&EOMONTH(D2,0)+1)
+Report quarter|"Q"&ROUNDUP(MONTH(A2)/3,0)
+Quarter end date|EOMONTH(A2,MOD(3-MONTH(A2),3))
+Latest transaction date|MAX(B2:B100)
+Weighted average by volume|SUMPRODUCT(A2:A100,B2:B100)/SUM(B2:B100)
+Average visible values|SUBTOTAL(101,B2:B100)
+Rank sales highest first|RANK(B2,$B$2:$B$100,0)
+Top three combined|LARGE(B2:B100,1)+LARGE(B2:B100,2)+LARGE(B2:B100,3)
+Completion rate for filled statuses|COUNTIF(B2:B100,"Done")/COUNTA(B2:B100)
+Report month label|TEXT(A2,"mmmm yyyy")
